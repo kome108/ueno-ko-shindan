@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>上の子との関係チェック診断</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf6f1;
+      --card: #fffdf9;
+      --text: #4a3f38;
+      --text-muted: #7a6e66;
+      --accent: #c47a6a;
+      --accent-soft: #e8c4bc;
+      --border: #e8ddd4;
+      --shadow: 0 4px 24px rgba(74, 63, 56, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Serif JP", serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.9;
+      font-size: 17px;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .nagisa-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .nagisa-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 3px solid var(--accent-soft);
+      box-shadow: var(--shadow);
+    }
+
+    .nagisa-name {
+      font-size: 14px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.6;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .nagisa-message {
+      font-size: 16px;
+      line-height: 2;
+      margin-bottom: 24px;
+    }
+
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 16px 24px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: #b56a5a;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      padding: 14px 24px;
+      margin-top: 16px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--accent);
+      background: transparent;
+      border: 2px solid var(--accent-soft);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* 質問画面 */
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
+
+    .progress-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .question-hint {
+      font-size: 14px;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 10px 14px;
+      background: rgba(196, 122, 106, 0.08);
+      border-radius: 8px;
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.8;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .choice-btn {
+      display: block;
+      width: 100%;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.7;
+      text-align: left;
+      color: var(--text);
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent-soft);
+      background: #fff9f5;
+    }
+
+    .choice-btn:active {
+      border-color: var(--accent);
+      background: rgba(196, 122, 106, 0.06);
+    }
+
+    /* 結果画面 */
+    .disclaimer {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 28px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 8px;
+    }
+
+    .disclaimer strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .result-type {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .result-message {
+      font-size: 16px;
+      line-height: 2.1;
+      margin-bottom: 24px;
+    }
+
+    .coming-soon {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 20px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- トップページ -->
+    <section id="screen-top" class="screen active">
+      <div class="card">
+        <div class="nagisa-header">
+          <img src="assets/nagisa-front.png" alt="渚" class="nagisa-avatar">
+          <span class="nagisa-name">佐伯 渚</span>
+        </div>
+        <h1>上の子との関係<br>チェック診断</h1>
+        <p class="subtitle">電子書籍「ねえ、ちゃんと愛してるよ。」読者特典</p>
+        <p class="nagisa-message">
+          こんにちは、渚です。<br><br>
+          上の子との関係で、少ししんどい気持ちを抱えている方へ。<br>
+          この診断は、今のあなたの状態を知るためのセルフチェックです。<br><br>
+          正解はありません。直感で、ゆっくり選んでみてくださいね。
+        </p>
+        <button type="button" class="btn-primary" id="btn-start">診断をはじめる</button>
+      </div>
+    </section>
+
+    <!-- 質問画面 -->
+    <section id="screen-question" class="screen">
+      <div class="card">
+        <div class="progress-wrap">
+          <p class="progress-text" id="progress-text">8問中 1問目</p>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 12.5%"></div>
+          </div>
+        </div>
+        <p class="question-hint">より強く感じる方を選んでください</p>
+        <p class="question-text" id="question-text"></p>
+        <button type="button" class="choice-btn" id="choice-a"></button>
+        <button type="button" class="choice-btn" id="choice-b"></button>
+      </div>
+    </section>
+
+    <!-- 結果画面 -->
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <div class="nagisa-header">
+          <img src="assets/nagisa-front.png" alt="渚" class="nagisa-avatar">
+        </div>
+        <div class="disclaimer">
+          <strong>【免責事項】</strong>
+          この診断は、育児バーンアウト研究をもとにした補助的なセルフチェックです。医療診断や心理診断ではありません。診断結果はあくまで今の自分の状態を知るための目安としてお使いください。結果に基づく判断や行動はご自身の責任のもとで行っていただき、本診断の運営者は一切の責任を負いかねます。心身の不調が続く場合は、医療機関や専門家にご相談ください。
+        </div>
+        <p class="result-type" id="result-type"></p>
+        <p class="result-message" id="result-message"></p>
+        <div class="coming-soon">
+          AIジャーナリングプロンプトは、次のステップで追加予定です
+        </div>
+        <button type="button" class="btn-secondary" id="btn-retry">もう一度診断する</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 共通5問
+    const COMMON_QUESTIONS = [
+      {
+        text: "上の子との間でしんどいのは、どちらに近いですか？",
+        a: "体も心も疲れ果てていて、余裕がない",
+        b: "上の子への気持ちが、どこか遠くなってしまっている"
+      },
+      {
+        text: "上の子のことを考えたとき、より強く感じるのはどちらですか？",
+        a: "怒鳴ってしまったり、イライラしてしまう自分",
+        b: "理想のお母さんになれていない、情けない自分"
+      },
+      {
+        text: "今の自分がいちばんしんどいのは、どちらですか？",
+        a: "毎日ギリギリで、自分の時間が全くない",
+        b: "以前の自分や、あの頃の関係と比べてしまう"
+      },
+      {
+        text: "上の子が甘えてきたとき、最初に感じるのはどちらですか？",
+        a: "応えてあげたいのに、体が動かない",
+        b: "どう反応すればいいか、わからなくなる"
+      },
+      {
+        text: "寝る前にふと思うのは、どちらに近いですか？",
+        a: "今日もちゃんとできなかった、という後悔",
+        b: "上の子とふたりだったあの頃のこと"
+      }
+    ];
+
+    // Aグループ（疲弊 vs 距離感）
+    const GROUP_A_QUESTIONS = [
+      {
+        text: "上の子に対してしんどいのは、どちらに近いですか？",
+        a: "疲れていなければ、もっとちゃんとできると思う",
+        b: "疲れとは別に、感情そのものが動かない感じがする"
+      },
+      {
+        text: "上の子と過ごす時間について、正直に感じるのはどちらですか？",
+        a: "少し休めれば、また向き合えると思う",
+        b: "どう向き合えばいいか、わからなくなってきている"
+      },
+      {
+        text: "上の子への気持ちで、より近いのはどちらですか？",
+        a: "愛しているのに、エネルギーが残っていない",
+        b: "愛しているはずなのに、気持ちが見えなくなってきた"
+      }
+    ];
+
+    // Bグループ（自責 vs 落差）
+    const GROUP_B_QUESTIONS = [
+      {
+        text: "自分を苦しめているのは、どちらに近いですか？",
+        a: "こんなお母さんじゃいけない、という自分への責め",
+        b: "あの頃の自分や関係に、戻れないという悲しさ"
+      },
+      {
+        text: "上の子のことで頭に浮かびやすいのは、どちらですか？",
+        a: "もっとちゃんとしなきゃ、という焦りや罪悪感",
+        b: "下の子が生まれる前の、ふたりの時間への懐かしさ"
+      },
+      {
+        text: "今の状況について、より強く感じるのはどちらですか？",
+        a: "自分の気持ちや考え方を変えなければという焦り",
+        b: "あの頃のような穏やかな時間を取り戻したいという切なさ"
+      }
+    ];
+
+    // 診断結果
+    const RESULTS = {
+      fatigue: {
+        typeName: "疲弊タイプ",
+        message: "あなたが怒鳴ってしまうのは、あなたが冷たいお母さんだからじゃないんです。ただただ、疲れ果てているだけ。毎日毎日、一生懸命やってきたから、コップの中が空になってしまっているんです。空のコップからは、どんなに頑張っても水は出てきません。それはあなたのせいじゃない。まず、あなた自身が少しだけ休んでいい。それが、上の子への一番の愛情になります。"
+      },
+      distance: {
+        typeName: "距離感タイプ",
+        message: "「愛せていないのかもしれない」そう感じて、怖くなっていませんか。でも、それは愛情がなくなったんじゃないんです。あまりにも頑張りすぎて、心が自分を守るために、感情に蓋をしてしまっているだけ。愛しているからこそ、傷つきたくなくて、感じないようにしているんです。無理に感情を引き出そうとしなくていい。ただ、隣に座るだけでいい。それだけで、少しずつ溶けていきます。"
+      },
+      selfBlame: {
+        typeName: "自責タイプ",
+        message: "「こんな母親、失格だ」と、毎日自分を責めていませんか。その気持ち、すごくよくわかります。でも、自分を責め続けることは、あなたをもっと苦しくするだけで、何も変わらないんです。あなたが悩んでいるのは、それだけ真剣に向き合っているから。ダメなお母さんは、こんなに苦しまない。まず、自分に「よくやってるよ」と言ってあげることから始めましょう。"
+      },
+      gap: {
+        typeName: "落差タイプ",
+        message: "下の子が生まれる前、上の子とふたりで過ごしていたあの頃。あの時間が懐かしくて、あの頃の自分に戻りたくて、苦しくなっていませんか。その気持ちは、弱さじゃなくて、それだけ大切な時間だったということです。戻ることはできないけれど、今ここから、新しい関係を作ることはできます。あの頃とは違う形で、でも同じくらい温かい時間が、きっとまた作れます。"
+      }
+    };
+
+    // 状態管理
+    let currentStep = 0; // 0-4: 共通, 5-7: グループ別
+    let answers = [];
+    let group = null; // 'A' or 'B'
+    let groupQuestions = [];
+
+    const screens = {
+      top: document.getElementById("screen-top"),
+      question: document.getElementById("screen-question"),
+      result: document.getElementById("screen-result")
+    };
+
+    // 画面切り替え
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    // グループ判定（ステップ1）
+    function determineGroup() {
+      const commonAnswers = answers.slice(0, 5);
+      const countA = commonAnswers.filter(a => a === "A").length;
+      const countB = commonAnswers.filter(a => a === "B").length;
+
+      if (countA >= 3) return "A";
+      if (countB >= 3) return "B";
+      // 同数の場合は問5の回答を優先
+      return commonAnswers[4] === "A" ? "A" : "B";
+    }
+
+    // タイプ判定（ステップ2）
+    function determineType() {
+      const groupAnswers = answers.slice(5, 8);
+      const countA = groupAnswers.filter(a => a === "A").length;
+      const countB = groupAnswers.filter(a => a === "B").length;
+
+      if (group === "A") {
+        if (countA >= 2) return "fatigue";
+        if (countB >= 2) return "distance";
+        return groupAnswers[2] === "A" ? "fatigue" : "distance";
+      } else {
+        if (countA >= 2) return "selfBlame";
+        if (countB >= 2) return "gap";
+        return groupAnswers[2] === "A" ? "selfBlame" : "gap";
+      }
+    }
+
+    // 質問を表示
+    function showQuestion() {
+      let q;
+      if (currentStep < 5) {
+        q = COMMON_QUESTIONS[currentStep];
+        if (currentStep === 5) {
+          // 5問目回答後にグループ決定（showQuestionは回答後に呼ばれるのでここでは不要）
+        }
+      } else {
+        q = groupQuestions[currentStep - 5];
+      }
+
+      const questionNum = currentStep + 1;
+      document.getElementById("progress-text").textContent = `8問中 ${questionNum}問目`;
+      document.getElementById("progress-fill").style.width = `${(questionNum / 8) * 100}%`;
+      document.getElementById("question-text").textContent = q.text;
+      document.getElementById("choice-a").textContent = "A：" + q.a;
+      document.getElementById("choice-b").textContent = "B：" + q.b;
+    }
+
+    // 回答処理
+    function selectAnswer(choice) {
+      answers.push(choice);
+
+      if (currentStep === 4) {
+        // 共通5問完了 → グループ決定
+        group = determineGroup();
+        groupQuestions = group === "A" ? GROUP_A_QUESTIONS : GROUP_B_QUESTIONS;
+      }
+
+      currentStep++;
+
+      if (currentStep >= 8) {
+        showResult();
+      } else {
+        showQuestion();
+      }
+    }
+
+    // 結果表示
+    function showResult() {
+      const typeKey = determineType();
+      const result = RESULTS[typeKey];
+
+      document.getElementById("result-type").textContent = result.typeName;
+      document.getElementById("result-message").textContent = result.message;
+      showScreen("result");
+    }
+
+    // 診断リセット
+    function resetDiagnosis() {
+      currentStep = 0;
+      answers = [];
+      group = null;
+      groupQuestions = [];
+      showQuestion();
+      showScreen("question");
+    }
+
+    // イベント
+    document.getElementById("btn-start").addEventListener("click", () => {
+      resetDiagnosis();
+    });
+
+    document.getElementById("choice-a").addEventListener("click", () => selectAnswer("A"));
+    document.getElementById("choice-b").addEventListener("click", () => selectAnswer("B"));
+    document.getElementById("btn-retry").addEventListener("click", () => {
+      resetDiagnosis();
+    });
+  </script>
+</body>
+</html>
